@@ -476,7 +476,7 @@ workflow BARCODING {
                 plate: meta.plate,
             ]
             // Find the BarcodePreprocess_Image.csv file
-            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Foci.csv') }
+            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing') }
             [plate_key, meta.well, image_csv]
         }
         .groupTuple()
