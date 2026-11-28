@@ -475,20 +475,21 @@ workflow BARCODING {
                 batch: meta.batch,
                 plate: meta.plate,
             ]
-            // Find the BarcodePreprocess_Image.csv file
-            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing') }
-            [plate_key, meta.well, image_csv]
+            // Find the BarcodePreprocess_Image.csv and Foci.csv files
+            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Image.csv') }
+            def foci_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Foci.csv') }
+            [plate_key, meta.well, image_csv, foci_csv]
         }
         .groupTuple()
         .combine(ch_plate_cycles, by: 0)
-        .map { plate_key, wells, csvs, num_cycles ->
+        .map { plate_key, wells, image_csvs, foci_csvs, num_cycles ->
             def qc_meta = plate_key + [
                 arm: "barcoding",
                 id: "${plate_key.batch}_${plate_key.plate}",
             ]
             // Remove duplicate wells since we now have site-level data
             def unique_wells = wells.unique()
-            [qc_meta, unique_wells, csvs, num_cycles]
+            [qc_meta, unique_wells, image_csvs, foci_csvs, num_cycles]
         }
 
     QC_PREPROCESS(

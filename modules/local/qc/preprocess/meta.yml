@@ -37,9 +37,15 @@ input:
     - wells:
         type: list
         description: List of well identifiers for the plate
-    - csv_files:
+    - image_csv_files:
         type: file
         description: CellProfiler output CSV files from preprocessing (BarcodePreprocess_Image.csv files)
+        pattern: "*.csv"
+        ontologies:
+          - edam: "http://edamontology.org/format_3752" # CSV
+    - foci_csv_files:
+        type: file
+        description: CellProfiler output CSV files from preprocessing (BarcodePreprocess_Foci.csv files)
         pattern: "*.csv"
         ontologies:
           - edam: "http://edamontology.org/format_3752" # CSV

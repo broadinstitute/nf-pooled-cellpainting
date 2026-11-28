@@ -5,7 +5,7 @@ process QC_PREPROCESS {
     container 'community.wave.seqera.io/library/ipykernel_jupytext_nbconvert_pandas_pruned:c397cee54f4ab064'
 
     input:
-    tuple val(meta), val(wells), path(csv_files, stageAs: 'input_?/*'), val(num_cycles)
+    tuple val(meta), val(wells), path(image_csv_files, stageAs: 'input_?/*'), path(foci_csv_files, stageAs: 'input_?/*'), val(num_cycles)
     path qc_preprocess_script
     path barcode_library
     val rows
