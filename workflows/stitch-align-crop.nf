@@ -98,6 +98,8 @@ workflow STITCH_ALIGN_CROP_POOLED_CELLPAINTING {
         params.painting_illumcalc_cppipe,
         params.painting_illumapply_cppipe,
         params.outdir,
+        params.distributeillum,
+        params.skipillum,
     )
     ch_versions = ch_versions.mix(CELLPAINTING_PRE_STITCH.out.versions)
 
@@ -107,6 +109,8 @@ workflow STITCH_ALIGN_CROP_POOLED_CELLPAINTING {
         params.barcoding_illumapply_cppipe,
         params.outdir,
         params.barcoding_illumapply_grouping,
+        params.distributeillum,
+        params.skipillum,
     )
     ch_versions = ch_versions.mix(BARCODING_PRE_STITCH.out.versions)
 
@@ -293,14 +297,21 @@ workflow STITCH_ALIGN_CROP_POOLED_CELLPAINTING {
     ch_preprocess_qc_input = CELLPROFILER_PREPROCESS_STITCHALIGNCROP.out.preprocess_stats
         .map { meta, csv_files ->
             def plate_key = [batch: meta.batch, plate: meta.plate]
-            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Foci.csv') }
-            [plate_key, meta.well, image_csv]
+            // Find the BarcodePreprocess_Image.csv and Foci.csv files
+            def image_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Image.csv') }
+            def foci_csv = csv_files.find { file -> file.name.contains('BarcodePreprocessing_Foci.csv') }
+            [plate_key, meta.well, image_csv, foci_csv]
         }
         .groupTuple()
         .combine(ch_plate_cycles, by: 0)
-        .map { plate_key, wells, csvs, num_cycles ->
-            def qc_meta = plate_key + [arm: "barcoding", id: "${plate_key.batch}_${plate_key.plate}"]
-            [qc_meta, wells.unique(), csvs, num_cycles]
+        .map { plate_key, wells, image_csvs, foci_csvs, num_cycles ->
+            def qc_meta = plate_key + [
+                arm: "barcoding",
+                id: "${plate_key.batch}_${plate_key.plate}",
+            ]
+            // Remove duplicate wells since we now have site-level data
+            def unique_wells = wells.unique()
+            [qc_meta, unique_wells, image_csvs, foci_csvs, num_cycles]
         }
 
     QC_PREPROCESS_STITCHALIGNCROP(
