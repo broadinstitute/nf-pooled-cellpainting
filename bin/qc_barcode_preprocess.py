@@ -313,7 +313,7 @@ if use_cache and image_cache_file.exists():
 else:
     print(f"Loading data from: {input_dir}")
     df_image = merge_csvs(input_dir, image_filename, image_columns)
-    print(f"Loaded {len(df_foci)} images")
+    print(f"Loaded {len(df_image)} images")
 
     # Cache for future use
     print(f"Caching data to: {barcode_cache_file}")
@@ -700,9 +700,10 @@ if "Intensity_MeanIntensity_ImageAfterMath" in df_foci.columns:
 
 # %%
 if any(['Align' in x for x in df_image.columns]):
+    well_order = sorted(list(df_image['Metadata_Well'].unique()))
     x_shift_df = df_image.melt(id_vars=['Metadata_Well','Metadata_Site'],value_vars=[x for x in df_image.columns if 'Align_Xshift' in x])
     x_shift_df['cycle'] = x_shift_df['variable'].apply(lambda x: int(x[18:20]))
-    g = sns.FacetGrid(data=x_shift_df, col = 'Metadata_Well',hue='cycle',col_wrap=4)
+    g = sns.FacetGrid(data=x_shift_df, col = 'Metadata_Well',hue='cycle',col_wrap=4, col_order=well_order)
     g.refline(y=25)
     g.refline(y=-25)
     g.map_dataframe(sns.scatterplot,x='Metadata_Site',y='value')
@@ -713,9 +714,10 @@ if any(['Align' in x for x in df_image.columns]):
 
 # %%
 if any(['Align' in x for x in df_image.columns]):
+    well_order = sorted(list(df_image['Metadata_Well'].unique()))
     y_shift_df = df_image.melt(id_vars=['Metadata_Well','Metadata_Site'],value_vars=[x for x in df_image.columns if 'Align_Yshift' in x])
     y_shift_df['cycle'] = y_shift_df['variable'].apply(lambda x: int(x[18:20]))
-    g = sns.FacetGrid(data=y_shift_df, col = 'Metadata_Well',hue='cycle',col_wrap=4)
+    g = sns.FacetGrid(data=y_shift_df, col = 'Metadata_Well',hue='cycle',col_wrap=4, col_order=well_order)
     g.refline(y=25)
     g.refline(y=-25)
     g.map_dataframe(sns.scatterplot,x='Metadata_Site',y='value')
